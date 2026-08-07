@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="单题调查参与与结果展示前端 Demo" />
+  <title>城市问卷 · 调查 Demo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=ZCOOL+XiaoWei&display=swap');
+
+    :root {
+      --ink: #18231f;
+      --muted: #67726c;
+      --paper: #f6f1e7;
+      --card: rgba(255, 253, 247, 0.92);
+      --line: rgba(24, 35, 31, 0.14);
+      --green: #1f6b50;
+      --green-dark: #174d3c;
+      --orange: #e96f3a;
+      --yellow: #e5b84c;
+      --shadow: 0 24px 70px rgba(55, 49, 33, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      background:
+        radial-gradient(circle at 8% 5%, rgba(229, 184, 76, .22), transparent 30%),
+        radial-gradient(circle at 90% 92%, rgba(31, 107, 80, .16), transparent 34%),
+        var(--paper);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .28;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    button, input { font: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 48px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 21px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      color: #fffdf7;
+      background: var(--green);
+      border-radius: 50% 50% 46% 54% / 56% 45% 55% 44%;
+      font-size: 18px;
+      transform: rotate(-6deg);
+    }
+    .brand-name { font-family: "ZCOOL XiaoWei", serif; font-size: 19px; letter-spacing: .12em; }
+    .status { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+    .status::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: #48a87c;
+      box-shadow: 0 0 0 4px rgba(72, 168, 124, .12);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr);
+      min-height: 680px;
+      padding-top: 44px;
+      gap: 54px;
+      align-items: center;
+    }
+
+    .intro { align-self: start; padding-top: 48px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 32px; height: 2px; background: currentColor; }
+    h1 {
+      max-width: 630px;
+      margin: 20px 0 20px;
+      font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+      font-weight: 400;
+      font-size: clamp(46px, 6.2vw, 82px);
+      line-height: 1.03;
+      letter-spacing: -.04em;
+    }
+    h1 em { color: var(--orange); font-style: normal; position: relative; white-space: nowrap; }
+    h1 em::after {
+      content: "";
+      position: absolute;
+      height: 9px;
+      left: 4px;
+      right: 0;
+      bottom: -6px;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      transform: rotate(-1deg);
+    }
+    .lead { max-width: 500px; color: var(--muted); font-size: 15px; line-height: 2; }
+
+    .meta-list {
+      display: flex;
+      gap: 28px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      width: min(100%, 500px);
+    }
+    .meta strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 16px; }
+    .meta span { color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+
+    .card-wrap { position: relative; }
+    .card-wrap::before {
+      content: "第 01 题";
+      position: absolute;
+      z-index: 2;
+      top: -23px;
+      right: 28px;
+      padding: 10px 16px;
+      color: #fff;
+      background: var(--orange);
+      font-size: 12px;
+      letter-spacing: .12em;
+      transform: rotate(2deg);
+      box-shadow: 0 8px 20px rgba(233, 111, 58, .24);
+    }
+
+    .card {
+      position: relative;
+      padding: 42px;
+      min-height: 548px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 3px 24px 3px 3px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      right: -42px;
+      bottom: -52px;
+      width: 150px;
+      height: 150px;
+      border: 1px solid rgba(31,107,80,.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 20px rgba(31,107,80,.025), 0 0 0 42px rgba(31,107,80,.025);
+      pointer-events: none;
+    }
+
+    .view { position: relative; z-index: 1; animation: rise .48s ease both; }
+    .view[hidden] { display: none; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+    .kicker { margin: 0 0 12px; color: var(--orange); font-size: 12px; letter-spacing: .12em; }
+    h2 { margin: 0 0 26px; font-size: 25px; line-height: 1.55; letter-spacing: -.02em; }
+
+    .option-list { display: grid; gap: 12px; }
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 66px;
+      padding: 14px 18px;
+      color: var(--ink);
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 2px 13px 2px 2px;
+      background: rgba(255,255,255,.46);
+      cursor: pointer;
+      transition: border-color .2s, transform .2s, background .2s;
+    }
+    .option:hover { transform: translateX(4px); border-color: rgba(31,107,80,.45); }
+    .option[aria-checked="true"] { border-color: var(--green); background: rgba(31,107,80,.075); }
+    .radio {
+      width: 20px;
+      height: 20px;
+      border: 1px solid #9ba49f;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .option[aria-checked="true"] .radio { border-color: var(--green); }
+    .option[aria-checked="true"] .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+    .option-code { color: #9ba49f; font-size: 11px; }
+
+    .submit {
+      width: 100%;
+      margin-top: 22px;
+      padding: 17px 24px;
+      color: #fff;
+      background: var(--ink);
+      border: 0;
+      border-radius: 2px 12px 2px 2px;
+      cursor: pointer;
+      letter-spacing: .1em;
+      transition: background .2s, transform .2s, opacity .2s;
+    }
+    .submit:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-2px); }
+    .submit:disabled { opacity: .35; cursor: not-allowed; }
+    .privacy { margin: 14px 0 0; color: #8a938e; font-size: 11px; text-align: center; }
+
+    .result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 26px; }
+    .result-head h2 { margin-bottom: 0; }
+    .total { min-width: 85px; text-align: right; }
+    .total strong { display: block; color: var(--green); font-size: 27px; line-height: 1; }
+    .total span { color: var(--muted); font-size: 10px; }
+    .bars { display: grid; gap: 22px; }
+    .bar-row { --bar: var(--green); }
+    .bar-top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 9px; font-size: 13px; }
+    .bar-top strong { font-size: 17px; }
+    .track { height: 10px; background: rgba(24,35,31,.08); overflow: hidden; border-radius: 20px; }
+    .fill { width: 0; height: 100%; background: var(--bar); border-radius: inherit; transition: width .9s cubic-bezier(.2,.75,.2,1); }
+    .bar-row:nth-child(2) { --bar: var(--orange); }
+    .bar-row:nth-child(3) { --bar: var(--yellow); }
+    .votes { margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .chosen { color: var(--green); font-size: 10px; margin-left: 7px; }
+    .source-note { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .ghost {
+      margin-top: 18px;
+      padding: 0;
+      color: var(--green);
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      background: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: 28px;
+      padding: 12px 20px;
+      color: #fff;
+      background: var(--ink);
+      border-radius: 100px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+      transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; gap: 48px; padding-top: 24px; }
+      .intro { padding-top: 12px; }
+      .lead { max-width: 650px; }
+      .card-wrap { width: min(100%, 620px); margin: 0 auto; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 22px, 1120px); padding-top: 16px; }
+      .status { font-size: 10px; }
+      h1 { font-size: 48px; }
+      .meta-list { gap: 18px; justify-content: space-between; }
+      .meta strong { font-size: 14px; }
+      .card { min-height: 535px; padding: 34px 22px 28px; }
+      .card-wrap::before { right: 18px; }
+      h2 { font-size: 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">问</span>
+        <span class="brand-name">城市问卷</span>
+      </div>
+      <span class="status">调查进行中</span>
+    </header>
+
+    <main class="hero">
+      <section class="intro" aria-labelledby="page-title">
+        <span class="eyebrow">Public opinion · 2026</span>
+        <h1 id="page-title">你的选择，<br />让城市更<em>好一点</em></h1>
+        <p class="lead">每一次真实表达，都能成为改善公共空间的线索。完成这道单选题，大约只需要 10 秒。</p>
+        <div class="meta-list" aria-label="调查信息">
+          <div class="meta"><strong>1 道</strong><span>单选问题</span></div>
+          <div class="meta"><strong>匿名</strong><span>无需登录</span></div>
+          <div class="meta"><strong id="metaCount">1,286 人</strong><span>已经参与</span></div>
+        </div>
+      </section>
+
+      <div class="card-wrap">
+        <section class="card" aria-live="polite">
+          <div class="view" id="surveyView">
+            <p class="kicker">本周议题</p>
+            <h2 id="questionText"></h2>
+            <div class="option-list" id="optionList" role="radiogroup" aria-labelledby="questionText"></div>
+            <button class="submit" id="submitBtn" type="button" disabled>提交我的选择</button>
+            <p class="privacy">提交后即可查看实时调查结果</p>
+          </div>
+
+          <div class="view" id="resultView" hidden>
+            <p class="kicker">实时结果</p>
+            <div class="result-head">
+              <h2 id="resultQuestion"></h2>
+              <div class="total"><strong id="totalCount"></strong><span>份有效回答</span></div>
+            </div>
+            <div class="bars" id="resultBars"></div>
+            <p class="source-note" id="sourceNote"></p>
+            <button class="ghost" id="backBtn" type="button">返回调查题目</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status">已记录你的选择</div>
+
+  <script>
+    /**
+     * 调查数据通过 EdgeOne Makers Functions 实时读写 Blob 存储。
+     */
+    const API_BASE = '';
+
+    async function loadSurveyDocument() {
+      const response = await fetch(`${API_BASE}/api/stats`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`实时数据读取失败（HTTP ${response.status}）`);
+      const data = await response.json();
+      if (!data?.surveyId || !data?.title || !Array.isArray(data?.options)) {
+        throw new Error('接口数据格式不正确');
+      }
+      return data;
+    }
+
+    const surveyView = document.querySelector('#surveyView');
+    const resultView = document.querySelector('#resultView');
+    const optionList = document.querySelector('#optionList');
+    const submitBtn = document.querySelector('#submitBtn');
+    const toast = document.querySelector('#toast');
+    let survey;
+    let selectedId = null;
+
+    function storageKey(suffix) {
+      return `survey:${survey.surveyId}:${suffix}`;
+    }
+
+    function applyLocalVote(data) {
+      const localChoice = localStorage.getItem(`survey:${data.surveyId}:choice`);
+      if (!localChoice) return data;
+      const option = data.options.find(item => item.id === localChoice);
+      if (option) {
+        selectedId = localChoice;
+      }
+      return data;
+    }
+
+    function getVoterId() {
+      let voterId = localStorage.getItem('survey:voter-id');
+      if (!voterId) {
+        voterId = crypto.randomUUID();
+        localStorage.setItem('survey:voter-id', voterId);
+      }
+      return voterId;
+    }
+
+    function formatNumber(number) {
+      return new Intl.NumberFormat('zh-CN').format(number);
+    }
+
+    function selectOption(id) {
+      selectedId = id;
+      optionList.querySelectorAll('.option').forEach(button => {
+        button.setAttribute('aria-checked', String(button.dataset.id === id));
+      });
+      submitBtn.disabled = false;
+    }
+
+    function renderSurvey() {
+      document.querySelector('#questionText').textContent = survey.title;
+      const hasLocalVote = Boolean(localStorage.getItem(storageKey('choice')));
+      optionList.innerHTML = survey.options.map(option => `
+        <button class="option" type="button" role="radio" aria-checked="${option.id === selectedId}" data-id="${option.id}" ${hasLocalVote ? 'disabled' : ''}>
+          <span class="radio" aria-hidden="true"></span>
+          <span>${option.label}</span>
+          <span class="option-code">${option.id}</span>
+        </button>
+      `).join('');
+      optionList.querySelectorAll('.option').forEach(button => {
+        button.addEventListener('click', () => selectOption(button.dataset.id));
+      });
+      if (hasLocalVote) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '查看调查结果';
+      }
+    }
+
+    function renderResults() {
+      const total = survey.options.reduce((sum, option) => sum + option.votes, 0);
+      document.querySelector('#resultQuestion').textContent = survey.title;
+      document.querySelector('#totalCount').textContent = formatNumber(total);
+      document.querySelector('#metaCount').textContent = `${formatNumber(total)} 人`;
+      const syncedAt = new Date(survey.source.syncedAt).toLocaleString('zh-CN', { hour12: false });
+      document.querySelector('#sourceNote').textContent = `数据读取自 ${survey.source.name} · 更新于 ${syncedAt}`;
+      const bars = document.querySelector('#resultBars');
+      bars.innerHTML = survey.options.map(option => {
+        const percent = total === 0 ? 0 : Math.round(option.votes / total * 100);
+        const chosen = option.id === selectedId ? '<span class="chosen">你的选择</span>' : '';
+        return `
+          <div class="bar-row">
+            <div class="bar-top"><span>${option.label}${chosen}</span><strong>${percent}%</strong></div>
+            <div class="track" aria-label="${option.label} ${percent}%"><div class="fill" data-width="${percent}%"></div></div>
+            <div class="votes">${formatNumber(option.votes)} 票</div>
+          </div>
+        `;
+      }).join('');
+      requestAnimationFrame(() => {
+        bars.querySelectorAll('.fill').forEach(fill => { fill.style.width = fill.dataset.width; });
+      });
+    }
+
+    submitBtn.addEventListener('click', async () => {
+      if (!selectedId) return;
+      const previousChoice = localStorage.getItem(storageKey('choice'));
+      if (previousChoice) {
+        toast.textContent = '本设备已经参与过这项调查';
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '正在提交…';
+        try {
+          const response = await fetch(`${API_BASE}/api/vote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ choice: selectedId, voterId: getVoterId() }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || '提交失败');
+          survey = data.stats;
+          selectedId = data.choice || selectedId;
+          localStorage.setItem(storageKey('choice'), selectedId);
+          toast.textContent = data.duplicate ? '本设备已经参与过这项调查' : '提交成功，结果已实时更新';
+        } catch (error) {
+          toast.textContent = error.message;
+          submitBtn.disabled = false;
+          submitBtn.textContent = '重新提交';
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2200);
+          return;
+        }
+      }
+      renderResults();
+      surveyView.hidden = true;
+      resultView.hidden = false;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+
+    document.querySelector('#backBtn').addEventListener('click', () => {
+      resultView.hidden = true;
+      surveyView.hidden = false;
+    });
+
+    loadSurveyDocument().then(data => {
+      survey = applyLocalVote(data);
+      renderSurvey();
+      const total = survey.options.reduce((sum, option) => sum + option.votes, 0);
+      document.querySelector('#metaCount').textContent = `${formatNumber(total)} 人`;
+    }).catch(error => {
+      document.querySelector('#questionText').textContent = '调查数据暂时无法读取';
+      optionList.innerHTML = `<p class="source-note">${error.message}。请确认调查接口已经部署。</p>`;
+      submitBtn.disabled = true;
+      document.querySelector('#metaCount').textContent = '—';
+    });
+  </script>
+</body>
+</html>
